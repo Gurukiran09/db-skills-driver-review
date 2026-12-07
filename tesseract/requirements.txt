@@ -1,0 +1,4 @@
+numpy
+openpyxl
+Pillow>=10.1
+pypdfium2

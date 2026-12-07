@@ -1,0 +1,8 @@
+{
+  "name": "driver-document-review",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "tesseract.js": "7.0.0"
+  }
+}

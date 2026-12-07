@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver Document Review</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="shell"><span class="mark" aria-hidden="true">DR</span><span>Driver Document Review</span></div></header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Review driver documents</h1>
+      <p>Upload the filled form and both supporting scans to check the driver’s details and export them to Excel.</p>
+    </section>
+    <nav class="review-modes" aria-label="Form type">
+      <button type="button" id="driver-mode" aria-pressed="true">Driver documents</button>
+      <button type="button" id="custom-mode" aria-pressed="false">Custom form</button>
+    </nav>
+    <div id="driver-workflow">
+    <section class="panel" aria-labelledby="register-title">
+      <div class="panel-heading"><h2 id="register-title">Excel workbook</h2><p>Choose where to save this review. You can return to the same workbook or start a new one.</p></div>
+      <div class="register-controls">
+        <label class="date">Save to<select id="register-select"><option>Default register</option><option value="">New workbook…</option></select></label>
+        <label class="date" id="new-register" hidden>New workbook name<input id="register-name" type="text" maxlength="50" placeholder="December training"></label>
+        <button type="button" id="download-register">Download selected workbook</button>
+      </div>
+      <p id="register-message" role="status" aria-live="polite" hidden></p>
+    </section>
+    <form id="review-form">
+      <section class="panel" aria-labelledby="scans-title">
+        <div class="panel-heading"><h2 id="scans-title">Document scans</h2><p>Choose one JPEG, PNG, or WebP image per document. Each image can be up to 10 MB.</p></div>
+        <div class="scans">
+          <label class="upload"><strong>Filled driver form</strong><span>Include the full page and all fields.</span><input required type="file" name="form" accept="image/jpeg,image/png,image/webp"><img hidden alt="Driver form preview"></label>
+          <label class="upload"><strong>Aadhaar</strong><span>Include the name and date of birth.</span><input required type="file" name="aadhaar" accept="image/jpeg,image/png,image/webp"><img hidden alt="Aadhaar preview"></label>
+          <label class="upload"><strong>Driving licence</strong><span>Include the side showing the name.</span><input required type="file" name="licence" accept="image/jpeg,image/png,image/webp"><img hidden alt="Driving licence preview"></label>
+        </div>
+        <div class="actions">
+          <label class="date">Review date<input name="reviewDate" type="date" required><small>Used for assessment and expiry checks.</small></label>
+          <button type="submit" id="process">Review documents</button>
+        </div>
+        <p id="message" role="status" aria-live="polite" hidden></p>
+      </section>
+    </form>
+    <form id="batch-form" class="panel" aria-labelledby="batch-title">
+      <div class="panel-heading">
+        <h2 id="batch-title">Upload a PDF or ZIP</h2>
+        <p>Upload one PDF per driver, or a ZIP for up to 20 drivers. Put the form pages first, then the supporting documents.</p>
+      </div>
+      <p class="batch-help">PDF layouts: one form page plus both IDs together, or one or two form pages followed by separate Aadhaar and driving licence pages. In a ZIP, name PDFs like <code>driver 1.pdf</code>. For images, use a folder like <code>driver-1</code> with <code>form.png</code>, <code>aadhaar.png</code>, and <code>licence.png</code>.</p>
+      <div class="actions">
+        <label class="date">Driver PDF or ZIP<input required type="file" name="archive" accept=".pdf,.zip,application/pdf,application/zip"><small>Uses the review date above. PDF up to 20 MB, ZIP up to 200 MB.</small></label>
+        <button type="submit" id="process-batch">Review files</button>
+      </div>
+      <p id="batch-message" role="status" aria-live="polite" hidden></p>
+    </form>
+    </div>
+    <section class="panel" id="custom-workflow" aria-labelledby="custom-title" hidden>
+      <div class="panel-heading">
+        <h2 id="custom-title">Custom form</h2>
+        <p>Use this for a different form layout. Confirm the column names and keep each layout in its own workbook.</p>
+      </div>
+      <div class="custom-controls">
+        <label class="date">Form image or PDF<input id="custom-file" type="file" accept=".pdf,image/jpeg,image/png,image/webp"></label>
+        <button type="button" id="discover-fields">Suggest columns</button>
+      </div>
+      <form id="custom-form">
+        <label class="date custom-fields">Excel columns<textarea id="custom-fields" rows="6" required placeholder="Full name&#10;Department&#10;Start date"></textarea><small>Enter one field label per line, as it appears on the form.</small></label>
+        <div class="custom-controls">
+          <label class="date">Supporting document (optional)<input id="custom-support" type="file" accept=".pdf,image/jpeg,image/png,image/webp"><small>Used to check name, date of birth, gender, Aadhaar number, and DL number.</small></label>
+        </div>
+        <div class="custom-controls">
+          <label class="date">Save to workbook<select id="custom-book-choice" required>
+            <option value="">Choose a workbook</option><option value="__new__">New workbook…</option>
+          </select></label>
+          <label class="date" id="custom-name-field" hidden>New workbook name<input id="custom-name" type="text" maxlength="50" placeholder="Staff onboarding"></label>
+          <button type="submit">Save form to workbook</button>
+          <button type="button" id="download-custom">Download workbook</button>
+        </div>
+      </form>
+      <p id="custom-message" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
