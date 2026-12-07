@@ -2,6 +2,8 @@
 
 A tool that turns driver registration forms into structured Excel records. It reads the details on each form, checks them against supporting documents, and flags records that need a closer look.
 
+**Project environment:** Visual Studio Code with a PowerShell terminal. The interface opens in a web browser.
+
 ## How it works
 
 1. Upload the completed driver registration form, Aadhaar card, and driving licence through the web page as separate scans or as a PDF. Use a ZIP to review multiple driver packets in one batch.
