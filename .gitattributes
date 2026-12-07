@@ -1,3 +1,4 @@
 *.ps1 linguist-detectable=false
 *.cmd linguist-detectable=false
 *.bat linguist-detectable=false
+*.css linguist-language=CSS linguist-detectable=true linguist-generated=false linguist-vendored=false
