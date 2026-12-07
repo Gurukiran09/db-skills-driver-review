@@ -2,7 +2,7 @@
 
 A tool that turns driver registration forms into structured Excel records. It reads the details on each form, checks them against supporting documents, and flags records that need a closer look.
 
-**Project environment:** Visual Studio Code with a PowerShell terminal. The interface opens in a web browser.
+**Project environment:** Python.
 
 ## How it works
 
@@ -19,4 +19,4 @@ A tool that turns driver registration forms into structured Excel records. It re
 | PaddleOCR | PaddleOCR reads the scans, and rules assign the values to columns. | [Run instructions](paddleocr/README.md) |
 | Driver Review AI | Windows OCR reads the scans, and a local classifier assigns the values to columns. | [Run instructions](driver-review-ai/README.md) |
 
-Open the folder for your chosen version in Visual Studio Code. Follow its README in the PowerShell terminal, then open the URL shown in the terminal to use the web page.
+Follow the run instructions for your chosen version, then open the URL shown at startup to use the web page.
