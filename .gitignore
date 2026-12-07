@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-path
+node_modules/
+models/
+data/
+preview-data*/
+*.xlsx
+*.zip
+*.gguf
+.env
+.env.*
