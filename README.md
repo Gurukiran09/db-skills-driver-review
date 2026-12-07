@@ -15,8 +15,8 @@ A tool that turns driver registration forms into structured Excel records. It re
 
 | Version | How it fills Excel | Setup |
 | --- | --- | --- |
-| Driver Review (Tesseract) | Tesseract reads the scans, and rules assign the values to columns. | [Run instructions](tesseract/README.md) |
-| Driver Review (PaddleOCR) | PaddleOCR reads the scans, and rules assign the values to columns. | [Run instructions](paddleocr/README.md) |
+| Driver Review (Tesseract) | Tesseract reads the scans, and rules assign the values to columns. | [Run instructions](driver-review-tesseract/README.md) |
+| Driver Review (PaddleOCR) | PaddleOCR reads the scans, and rules assign the values to columns. | [Run instructions](driver-review-paddleocr/README.md) |
 | Driver Review (AI) | Windows OCR reads the scans, and a local classifier assigns the values to columns. | [Run instructions](driver-review-ai/README.md) |
 
 Follow the run instructions for your chosen version, then open the URL shown at startup to use the web page.
