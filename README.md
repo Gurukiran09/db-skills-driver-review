@@ -20,3 +20,10 @@ A tool that turns driver registration forms into structured Excel records. It re
 | Driver Review (AI) | Windows OCR reads the scans, and a local classifier assigns the values to columns. | [Run instructions](driver-review-ai/README.md) |
 
 Follow the run instructions for your chosen version, then open the URL shown at startup to use the web page.
+
+
+## Dataset
+
+[Download dataset.zip](dataset.zip) to try the tool on 20 synthetic driver registration packets. Each PDF contains a registration form and its supporting Aadhaar and driving licence samples. The batch includes blurred and handwritten forms, different date formats, a name mismatch, and licence expiry cases.
+
+Upload the ZIP as a batch, or extract it and upload one PDF to test a single record.
