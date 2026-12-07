@@ -21,9 +21,25 @@ A tool that turns driver registration forms into structured Excel records. It re
 
 Follow the run instructions for your chosen version, then open the URL shown at startup to use the web page.
 
-
 ## Dataset
 
-[Download dataset.zip](dataset.zip) to try the tool on 20 synthetic driver registration packets. Each PDF contains a registration form and its supporting Aadhaar and driving licence samples. The batch includes blurred and handwritten forms, different date formats, a name mismatch, and licence expiry cases.
+[Download dataset.zip](dataset.zip). It contains **20 synthetic driver packets**, one two-page PDF per driver.
 
-Upload the ZIP as a batch, or extract it and upload one PDF to test a single record.
+- **Page 1** contains the completed driver registration form. It includes the training centre, trainee name, Aadhaar number, date of birth, gender, phone number, assessment date, driving licence number, licence class, and licence expiry date.
+- **Page 2** contains the supporting Aadhaar and driving licence specimens used to cross-check the form details.
+
+### Test cases
+
+| Case | Count | Driver numbers |
+| --- | ---: | --- |
+| Blurred registration form | 2 | 14, 15 |
+| Tilted registration form | 2 | 16, 17 |
+| Handwritten registration form | 2 | 18, 19 |
+| Written month names in dates | 2 examples | 7, 13 |
+| Expired licence | 1 | 12 |
+| Licence expiration within 90 days of assessment | 1 | 13 |
+| Name mismatch across documents | 1 | 20 |
+
+Some cases overlap. Driver 13, for example, tests date recognition and the expiry warning.
+
+Upload the ZIP to review all 20 packets in one batch, or extract it and upload one PDF to test a single record.
