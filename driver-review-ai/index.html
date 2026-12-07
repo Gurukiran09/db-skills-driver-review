@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Review AI</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #edf3f0; color: #122820; font: 1rem/1.55 system-ui, sans-serif; }
+  main { width: min(92%, 720px); margin: clamp(24px, 9vh, 90px) auto; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.055em; margin: 0; }
+  p { margin: 4px 0 22px; color: #3e554b; }
+  form { background: #fff; padding: clamp(20px, 5vw, 40px); border: 1px solid #c3d4ca; border-radius: 18px; }
+  label, legend { font-weight: 650; }
+  label { display: block; margin-top: 14px; }
+  input, select, button { display: block; width: 100%; font: inherit; padding: 10px; border: 1px solid #8fa69b; border-radius: 8px; margin-top: 4px; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  button { background: #14583f; color: white; font-weight: 700; margin-top: 22px; cursor: pointer; }
+  button:hover { background: #0e4430; }
+  button:disabled { opacity: .65; cursor: wait; }
+  :focus-visible { outline: 3px solid #267757; outline-offset: 3px; }
+  [role=status] { margin-top: 14px; min-height: 1.55em; white-space: pre-wrap; }
+  .error { color: #a42626; }
+</style>
+<main>
+  <h1>Driver Review AI</h1>
+  <p>Review scanned driver documents and download the results in Excel.</p>
+  <form id="review">
+    <label for="layout">Document format</label>
+    <select id="layout"><option value="scans">Separate scans</option><option value="packet">One single file</option></select>
+    <fieldset id="scans">
+      <label for="form">Filled form</label><input required id="form" type="file" accept="image/png,image/jpeg,image/webp">
+      <label for="aadhaar">Aadhaar scan</label><input required id="aadhaar" type="file" accept="image/png,image/jpeg,image/webp">
+      <label for="licence">Driving licence scan</label><input required id="licence" type="file" accept="image/png,image/jpeg,image/webp">
+      <small>JPEG, PNG or WebP. Up to 10 MB per scan.</small>
+    </fieldset>
+    <fieldset id="packet" hidden disabled>
+      <label for="packet-file">Driver PDF or ZIP</label><input required id="packet-file" type="file" accept=".pdf,.zip,application/pdf,application/zip" aria-describedby="packet-help">
+      <small id="packet-help">PDF up to 20 MB. Put the form first, followed by both IDs together or on separate pages. For a batch, upload a ZIP of driver PDFs up to 100 MB (200 MB when expanded). The batch produces one workbook.</small>
+    </fieldset>
+    <label for="date">Review date</label><input required id="date" type="date">
+    <button id="download">Review and download Excel</button>
+    <div id="status" role="status"></div>
+  </form>
+</main>
+<script>
+const lookup = (id) => document.getElementById(id);
+const dateInput = lookup("date");
+const today = new Date();
+dateInput.value = new Date(today - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const layout = lookup("layout");
+layout.addEventListener("change", () => {
+  for (const mode of ["scans", "packet"]) {
+    lookup(mode).hidden = lookup(mode).disabled = mode !== layout.value;
+  }
+});
+function encode(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = () => reject(new Error("The selected file could not be opened."));
+    reader.readAsDataURL(file);
+  });
+}
+const batchKey = "driver-ai-batch";
+const button = lookup("download");
+const status = lookup("status");
+function saveWorkbook(blob) {
+  const url = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement("a"), {href: url, download: "driver-ai-review.xlsx"});
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  status.textContent = "Review complete. Check your downloads for the Excel workbook.";
+}
+
+async function trackBatch(job) {
+  const endpoint = "/batch?job=" + encodeURIComponent(job);
+  const headers = {"X-Driver-AI": "1"};
+  for (;;) {
+    let response;
+    try {
+      response = await fetch(endpoint, {headers, cache: "no-store", signal: AbortSignal.timeout(10000)});
+    } catch {
+      status.textContent = "Connection interrupted. Reconnecting to the batch…";
+    }
+    if (response) {
+      if (!response.ok) throw new Error(await response.text());
+      const progress = await response.json();
+      if (progress.state === "error") throw new Error(progress.error);
+      if (progress.state === "ready") {
+        const download = await fetch(endpoint + "&download=1", {headers});
+        if (!download.ok) throw new Error(await download.text());
+        saveWorkbook(await download.blob());
+        return;
+      }
+      status.textContent = progress.total === null ? "Checking ZIP contents…" :
+        "Reviewed " + progress.completed + " of " + progress.total + " driver PDFs.";
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+}
+
+async function showResult(action) {
+  button.disabled = true;
+  status.className = "";
+  try {
+    await action();
+  } catch (error) {
+    status.className = "error";
+    status.textContent = error.message;
+  } finally {
+    sessionStorage.removeItem(batchKey);
+    button.disabled = false;
+  }
+}
+
+lookup("review").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await showResult(async () => {
+    const file = layout.value === "packet" ? lookup("packet-file").files[0] : null;
+    if (file && !/\.(pdf|zip)$/i.test(file.name)) throw new Error("Choose a PDF or ZIP file.");
+    if (file && /\.zip$/i.test(file.name)) {
+      if (!file.size || file.size > 100 * 1024 * 1024) throw new Error("Choose a ZIP up to 100 MB.");
+      status.textContent = "Uploading the ZIP…";
+      const response = await fetch("/batch", {
+        method: "POST",
+        headers: {"X-Driver-AI": "1", "X-Review-Date": dateInput.value, "Content-Type": "application/zip"},
+        body: file,
+      });
+      if (!response.ok) throw new Error(await response.text());
+      const {job} = await response.json();
+      sessionStorage.setItem(batchKey, job);
+      await trackBatch(job);
+      return;
+    }
+    status.textContent = "Reading the documents and checking the fields…";
+    const ids = layout.value === "scans" ? ["form", "aadhaar", "licence"] : ["pdf"];
+    const payload = { date: dateInput.value };
+    for (const id of ids) {
+      const selected = file || lookup(id).files[0];
+      const limit = id === "pdf" ? 20 : 10;
+      if (!selected || !selected.size || selected.size > limit * 1024 * 1024) {
+        throw new Error("Choose a nonempty file up to " + limit + " MB for each upload.");
+      }
+      payload[id] = await encode(selected);
+    }
+    const response = await fetch("/review", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-Driver-AI": "1"},
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error(await response.text());
+    saveWorkbook(await response.blob());
+  });
+});
+const pending = sessionStorage.getItem(batchKey);
+if (pending) showResult(() => trackBatch(pending));
+</script>
+</html>
