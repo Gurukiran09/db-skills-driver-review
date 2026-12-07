@@ -1,0 +1,4 @@
+# Local runtime files
+.venv/
+__pycache__/
+data/
