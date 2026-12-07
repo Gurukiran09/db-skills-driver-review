@@ -1,13 +1,13 @@
-# DB Skills Driver Review
+# Driver Document Review
 
-Three local Windows implementations for the DB Skills OCR internship exercise. Each reads synthetic driver documents and produces Excel rows with review statuses and reasons.
+Upload scanned driver forms and supporting documents. The app extracts the form fields, checks the values, and saves them to Excel with a review status and reason.
 
-| Project | Text reader | Field mapping | Setup |
-| --- | --- | --- | --- |
-| Tesseract | Tesseract.js, with optional Windows OCR assistance | Rules and patterns | [Tesseract instructions](tesseract/README.md) |
-| PaddleOCR | PaddleOCR | Rules and patterns | [PaddleOCR instructions](paddleocr/README.md) |
-| Driver Review AI | Windows OCR | Local character n-gram classifier, with optional Qwen2.5 3B | [AI review instructions](driver-review-ai/README.md) |
+## Run in Visual Studio Code
 
-Open the project folder you want to run and follow its README. Use synthetic inputs. The workbooks export masked Aadhaar numbers and field-level review reasons.
+Open one of the project folders in Visual Studio Code. In the PowerShell terminal, follow that project’s setup and startup instructions. Open the local URL shown in the terminal to use the app.
 
-The repository contains the code and the small English Tesseract language file. Install project dependencies locally. PaddleOCR and the optional Qwen mode obtain their models separately.
+| Version | Setup |
+| --- | --- |
+| Tesseract | [Run instructions](tesseract/README.md) |
+| PaddleOCR | [Run instructions](paddleocr/README.md) |
+| Driver Review AI | [Run instructions](driver-review-ai/README.md) |
