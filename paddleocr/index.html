@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver Review · PaddleOCR</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="shell top-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Driver Review <small class="engine-label">PaddleOCR</small></span></div>
+    <nav class="review-modes" aria-label="Form type">
+      <button type="button" id="driver-mode" aria-pressed="true">Driver documents</button>
+      <button type="button" id="custom-mode" aria-pressed="false">Custom form</button>
+    </nav>
+  </div></header>
+  <main class="shell">
+    <section class="intro">
+      <h1 id="page-title">Driver document review</h1>
+      <p id="page-description" hidden></p>
+    </section>
+    <div id="driver-workflow" class="workspace">
+    <aside class="workflow-stack" aria-label="Upload and save">
+    <section class="panel" aria-labelledby="register-title">
+      <div class="panel-heading"><h2 id="register-title">Excel workbook</h2></div>
+      <div class="register-controls">
+        <label class="date">Save to<select id="register-select"><option>Default register</option><option value="">New workbook…</option></select></label>
+        <label class="date" id="new-register" hidden>New workbook name<input id="register-name" type="text" maxlength="50" placeholder="December training"></label>
+        <button class="secondary" type="button" id="download-register">Download selected workbook</button>
+      </div>
+      <p id="register-message" role="status" aria-live="polite" hidden></p>
+    </section>
+    <form id="review-form">
+      <section class="panel" aria-labelledby="scans-title">
+        <div class="panel-heading"><h2 id="scans-title">Review a driver</h2><p>JPEG, PNG, or WebP · up to 10 MB each</p></div>
+        <div class="scans">
+          <label class="upload"><strong>Filled driver form</strong><input required type="file" name="form" accept="image/jpeg,image/png,image/webp"><img hidden alt="Driver form preview"></label>
+          <label class="upload"><strong>Aadhaar</strong><input required type="file" name="aadhaar" accept="image/jpeg,image/png,image/webp"><img hidden alt="Aadhaar preview"></label>
+          <label class="upload"><strong>Driving licence</strong><input required type="file" name="licence" accept="image/jpeg,image/png,image/webp"><img hidden alt="Driving licence preview"></label>
+        </div>
+        <div class="actions">
+          <label class="date">Review date<input name="reviewDate" type="date" required><small>Used for assessment and expiry checks.</small></label>
+          <button type="submit" id="process">Review documents</button>
+        </div>
+        <p id="message" role="status" aria-live="polite" hidden></p>
+      </section>
+    </form>
+    <form id="batch-form" class="panel" aria-labelledby="batch-title">
+      <div class="panel-heading">
+        <h2 id="batch-title">Upload a PDF or ZIP</h2>
+        <p>One PDF per driver or a ZIP containing multiple driver packets.</p>
+      </div>
+      <details class="batch-help"><summary>File layout and naming</summary><p>Put form pages first, followed by the two supporting documents together or on separate pages. In a ZIP, name PDFs like <code>driver 1.pdf</code>, or group <code>form.png</code>, <code>aadhaar.png</code>, and <code>licence.png</code> inside a folder like <code>driver-1</code>.</p></details>
+      <div class="actions">
+        <label class="date">Driver PDF or ZIP<input required type="file" name="archive" accept=".pdf,.zip,application/pdf,application/zip"><small>Uses the review date above. PDF up to 20 MB, ZIP up to 200 MB.</small></label>
+        <button type="submit" id="process-batch">Review files</button>
+      </div>
+      <p id="batch-message" role="status" aria-live="polite" hidden></p>
+    </form>
+    </aside>
+    <section class="review-content" aria-labelledby="saved-title">
+      <div class="section-heading"><h2 id="saved-title">Saved reviews</h2><p id="review-workbook-name">Default register</p></div>
+      <div id="review-summary" class="review-summary" aria-label="Review status totals">
+        <div class="stat good"><span>Verified</span><strong>—</strong></div>
+        <div class="stat caution"><span>Needs review</span><strong>—</strong></div>
+        <div class="stat bad"><span>Failed</span><strong>—</strong></div>
+      </div>
+      <section class="panel table-panel" aria-labelledby="records-title">
+        <div class="panel-heading"><h2 id="records-title">Trainee records</h2><p id="records-count">Loading saved reviews…</p></div>
+        <p id="review-empty" class="empty-state" hidden></p>
+        <div id="records-table" class="table-scroll" hidden>
+          <table aria-label="Saved trainee records">
+            <thead><tr><th scope="col">Sr. no.</th><th scope="col">Trainee</th><th scope="col">Status</th><th scope="col">Reason</th><th scope="col"><span class="sr-only">Inspect</span></th></tr></thead>
+            <tbody id="review-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="record-detail" class="panel record-detail" aria-labelledby="detail-title" hidden>
+        <div class="section-heading"><div><h2 id="detail-title" tabindex="-1">Form details</h2><p id="detail-reason"></p></div><span id="detail-status"></span></div>
+        <details id="flag-details"><summary id="flag-count">Flagged fields</summary><ul id="detail-flags"></ul></details>
+        <dl id="detail-fields"></dl>
+      </section>
+    </section>
+    </div>
+    <section class="panel" id="custom-workflow" aria-labelledby="custom-title" hidden>
+      <div class="panel-heading">
+        <h2 id="custom-title">Custom form</h2>
+        <p>Use this for a different form layout. Confirm the column names and keep each layout in its own workbook.</p>
+      </div>
+      <div class="custom-controls">
+        <label class="date">Form image or PDF<input id="custom-file" type="file" accept=".pdf,image/jpeg,image/png,image/webp"></label>
+        <button type="button" id="discover-fields">Suggest columns</button>
+      </div>
+      <form id="custom-form">
+        <label class="date custom-fields">Excel columns<textarea id="custom-fields" rows="6" required placeholder="Full name&#10;Department&#10;Start date"></textarea><small>Enter one field label per line, as it appears on the form.</small></label>
+        <div class="custom-controls">
+          <label class="date">Supporting document (optional)<input id="custom-support" type="file" accept=".pdf,image/jpeg,image/png,image/webp"><small>Used to check name, date of birth, gender, Aadhaar number, and DL number.</small></label>
+        </div>
+        <div class="custom-controls">
+          <label class="date">Save to workbook<select id="custom-book-choice" required>
+            <option value="">Choose a workbook</option><option value="__new__">New workbook…</option>
+          </select></label>
+          <label class="date" id="custom-name-field" hidden>New workbook name<input id="custom-name" type="text" maxlength="50" placeholder="Staff onboarding"></label>
+          <button type="submit">Save form to workbook</button>
+          <button type="button" id="download-custom">Download workbook</button>
+        </div>
+      </form>
+      <p id="custom-message" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

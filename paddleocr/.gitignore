@@ -1,4 +1,6 @@
-# Local runtime files
 .venv/
+.venv-path
 __pycache__/
 data/
+models/
+*.pyc

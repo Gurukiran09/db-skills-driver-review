@@ -1,0 +1,5 @@
+numpy
+openpyxl
+Pillow>=10.1
+pypdfium2
+paddleocr==3.5.0
