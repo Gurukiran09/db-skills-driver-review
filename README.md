@@ -2,7 +2,7 @@
 
 A tool that turns driver registration forms into structured Excel records. It reads the details on each form, checks them against supporting documents, and flags records that need a closer look.
 
-**Project environment:** Python.
+**Technologies:** Python, JavaScript, HTML, and CSS.
 
 ## How it works
 
